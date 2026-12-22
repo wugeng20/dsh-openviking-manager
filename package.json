@@ -1,0 +1,71 @@
+{
+  "name": "@local/dsh-openviking-manager",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Install, update, uninstall, and manage the local OpenViking memory service from DSH.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wugeng20/dsh-openviking-manager.git"
+  },
+  "homepage": "https://github.com/wugeng20/dsh-openviking-manager#readme",
+  "bugs": {
+    "url": "https://github.com/wugeng20/dsh-openviking-manager/issues"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0",
+    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./assets/icon.svg",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "assets",
+    "docs",
+    "locale",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "test"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check index.js && node --check client.js && node --check lib/service.js"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "icon": "assets/icon.svg",
+  "keywords": [
+    "deepseek",
+    "dsh",
+    "dsh-plugin",
+    "openviking",
+    "service-manager",
+    "package-manager",
+    "uv",
+    "windows"
+  ]
+}

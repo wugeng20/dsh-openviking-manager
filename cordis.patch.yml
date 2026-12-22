@@ -1,0 +1,5 @@
+# 绑定到 DSH profile 的 OpenViking 服务管理入口。
+# 只注册本插件的一行，不覆盖官方服务或用户已有的 OpenViking 记忆插件。
+- insert:
+    - id: openviking-manager
+      name: '@local/dsh-openviking-manager'

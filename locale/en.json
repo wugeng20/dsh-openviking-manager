@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OpenViking Service Manager",
+    "description": "Install, update, uninstall, and manage the local OpenViking service from DSH, with status checks and recent logs."
+  }
+}
