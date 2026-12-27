@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "OpenViking 服务管理",
-    "description": "在 DSH 内安装、更新、卸载 OpenViking 程序，检查服务状态，启停服务并查看最近日志。"
+    "description": "在 DSH 内安装、更新、卸载 OpenViking 程序，检查服务状态，启停服务、查看最近日志，并提醒 PyPI 上的新版本。"
   }
 }

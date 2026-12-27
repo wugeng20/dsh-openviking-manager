@@ -187,7 +187,9 @@ export function registerActionRoute(ctx, service) {
         const parameters =
           action === "logs" && typeof parsed.value.lines === "number"
             ? { lines: parsed.value.lines }
-            : {};
+            : action === "status" && typeof parsed.value.refresh === "boolean"
+              ? { refresh: parsed.value.refresh }
+              : {};
         const result = await service.execute(action, parameters);
         sendJson(response, 200, result);
       } catch (error) {
@@ -221,7 +223,8 @@ export function createServiceTool(service) {
       "install, update, and uninstall use uv to change the OpenViking package on this computer; use them only when the user has explicitly asked for that package change. " +
       "Updating or uninstalling temporarily stops a running uv-managed service, and update restarts it afterward. " +
       "Uninstall removes only the uv-managed program: configuration and memory data are preserved. " +
-      "Stopping, restarting, updating, or uninstalling never deletes memory data. The logs action returns only the tail of the newest log.",
+      "Stopping, restarting, updating, or uninstalling never deletes memory data. The logs action returns only the tail of the newest log. " +
+      "status also reads the public PyPI release index to report whether a newer OpenViking version is available; it never upgrades automatically.",
     parameters: {
       type: "object",
       additionalProperties: false,
@@ -230,7 +233,7 @@ export function createServiceTool(service) {
           type: "string",
           enum: [...SERVICE_ACTIONS],
           description:
-            "status: read-only state, health, installed version, and uv availability; logs: read-only recent log tail; " +
+            "status: read-only state, health, installed version, latest PyPI release availability, and uv availability; logs: read-only recent log tail; " +
             "start, stop, restart: control the real local service; install, update, uninstall: change the uv-managed OpenViking program.",
         },
         lines: {
@@ -238,6 +241,10 @@ export function createServiceTool(service) {
           minimum: 1,
           maximum: 80,
           description: "For logs only: number of recent log lines to return (default 24, max 80).",
+        },
+        refresh: {
+          type: "boolean",
+          description: "For status only: bypass the cached latest-release lookup and ask PyPI again. Defaults to false.",
         },
       },
       required: ["action"],

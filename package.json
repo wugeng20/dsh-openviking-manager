@@ -1,8 +1,8 @@
 {
   "name": "@local/dsh-openviking-manager",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Install, update, uninstall, and manage the local OpenViking memory service from DSH.",
+  "description": "Install, update, uninstall, and manage the local OpenViking memory service from DSH, with newer-release reminders from PyPI.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -15,7 +15,7 @@
   },
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.3.0-rc.4 <0.4.0-0"
+    "dsh": ">=0.3.0-rc.4 <0.5.0-0"
   },
   "main": "index.js",
   "exports": {

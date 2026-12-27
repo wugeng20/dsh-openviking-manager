@@ -8,7 +8,9 @@ import test from "node:test";
 
 import {
   SERVICE_ACTIONS,
+  compareVersions,
   createOpenVikingService,
+  isNewerVersion,
   renderServiceResult,
 } from "../lib/service.js";
 
@@ -40,11 +42,15 @@ function makeHome(config) {
   return home;
 }
 
-function makeService(home) {
+function makeService(home, options = {}) {
   return createOpenVikingService({
     homeDir: home,
     userHome: home,
     serverExecutable: path.join(home, "openviking-server.exe"),
+    installedPackageRoot: path.join(home, "uv-tool-site-packages"),
+    uvExecutable: path.join(home, "uv.exe"),
+    fetchLatestVersion: async () => "0.5.10",
+    ...options,
   });
 }
 
@@ -115,6 +121,7 @@ function makePackageService(home, options = {}) {
     serverExecutable: path.join(home, "openviking-server.exe"),
     installedPackageRoot,
     uvExecutable,
+    fetchLatestVersion: async () => "0.5.10",
     runUv: async (args, runOptions) => {
       calls.push({ args, runOptions });
       if (options.runUv) return options.runUv(args, runOptions);
@@ -729,4 +736,164 @@ test("package rendering never labels a changed-but-failed operation as completed
   assert.match(text, /Applied action: update/);
   assert.match(text, /Result: failed \(RESTART_FAILED\): mock restart failure/);
   assert.doesNotMatch(text, /Completed action|Updated OpenViking:/);
+});
+
+test("release versions compare numerically, including prerelease and postrelease ordering", () => {
+  assert.equal(compareVersions("0.6.0", "0.5.10"), 1);
+  assert.equal(compareVersions("0.5.10", "0.5.10"), 0);
+  assert.equal(isNewerVersion("0.5.10", "0.5.9"), true);
+  assert.equal(isNewerVersion("0.5.9", "0.5.10"), false);
+  assert.equal(compareVersions("1.0.0rc1", "1.0.0"), -1);
+  assert.equal(compareVersions("1.0.0a1.dev1", "1.0.0a1"), -1);
+  assert.equal(compareVersions("1.0.0a2", "1.0.0a1.post1"), 1);
+  assert.equal(compareVersions("1.0.0.post1", "1.0.0"), 1);
+  assert.equal(compareVersions("not-a-version", "1.0.0"), null);
+  assert.equal(isNewerVersion("not-a-version", "1.0.0"), false);
+});
+
+test("status reports a newer PyPI release without modifying the installed package", async () => {
+  const home = makeHome();
+  const world = makePackageService(home, {
+    serviceOptions: { fetchLatestVersion: async () => "0.6.0" },
+  });
+  writeFakePackage(world.installedPackageRoot, "0.5.10");
+  try {
+    const result = await world.service.execute("status");
+    assert.equal(result.ok, true);
+    assert.equal(result.status.installedVersion, "0.5.10");
+    assert.equal(result.status.latestVersion, "0.6.0");
+    assert.equal(result.status.updateAvailable, true);
+    assert.equal(result.status.updateCheckedAt, result.status.checkedAt === "" ? "" : result.status.updateCheckedAt);
+    assert.ok(Number.isFinite(Date.parse(result.status.updateCheckedAt)));
+    assert.equal(result.status.updateCheckError, null);
+    assert.ok(fs.existsSync(path.join(world.installedPackageRoot, "openviking-0.5.10.dist-info")));
+    assert.equal(world.calls.length, 0, "a read-only status check must not invoke uv");
+    assert.match(renderServiceResult(result), /Update available: 0\.5\.10 -> 0\.6\.0/);
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("status reports up-to-date and invalid release versions without a false reminder", async () => {
+  const home = makeHome();
+  const sameVersion = makePackageService(home, {
+    serviceOptions: { fetchLatestVersion: async () => "0.6.0" },
+  });
+  writeFakePackage(sameVersion.installedPackageRoot, "0.6.0");
+  try {
+    const result = await sameVersion.service.execute("status");
+    assert.equal(result.status.installedVersion, "0.6.0");
+    assert.equal(result.status.latestVersion, "0.6.0");
+    assert.equal(result.status.updateAvailable, false);
+    assert.match(renderServiceResult(result), /Up to date: no newer OpenViking release was found/);
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+
+  const invalidHome = makeHome();
+  const invalid = makePackageService(invalidHome, {
+    serviceOptions: { fetchLatestVersion: async () => "not-a-version" },
+  });
+  writeFakePackage(invalid.installedPackageRoot, "0.5.10");
+  try {
+    const result = await invalid.service.execute("status");
+    assert.equal(result.ok, true);
+    assert.equal(result.status.latestVersion, null);
+    assert.equal(result.status.updateAvailable, false);
+    assert.match(result.status.updateCheckError, /could not be compared safely/);
+  } finally {
+    fs.rmSync(invalidHome, { recursive: true, force: true });
+  }
+});
+
+test("release lookup caches results, supports forced refresh, and fails soft during an outage", async () => {
+  const home = makeHome();
+  const start = Date.parse("2026-01-01T00:00:00Z");
+  let clock = start;
+  let calls = 0;
+  let unavailable = false;
+  const versions = ["0.6.0", "0.6.1", "0.6.2"];
+  const service = makeService(home, {
+    now: () => clock,
+    releaseCheckTtlMs: 1000,
+    releaseFailureTtlMs: 100,
+    fetchLatestVersion: async () => {
+      calls += 1;
+      if (unavailable) throw new Error("PyPI is temporarily unavailable");
+      return versions[Math.min(calls - 1, versions.length - 1)];
+    },
+  });
+  try {
+    let result = await service.execute("status");
+    assert.equal(result.status.latestVersion, "0.6.0");
+    assert.equal(result.status.updateCheckError, null);
+    assert.equal(result.status.updateCheckedAt, new Date(start).toISOString());
+    assert.equal(calls, 1);
+
+    clock += 500;
+    result = await service.execute("status");
+    assert.equal(result.status.latestVersion, "0.6.0");
+    assert.equal(calls, 1, "a cached release result is reused by polling");
+
+    clock += 501;
+    result = await service.execute("status");
+    assert.equal(result.status.latestVersion, "0.6.1");
+    assert.equal(calls, 2, "an expired result is refreshed");
+
+    result = await service.execute("status", { refresh: true });
+    assert.equal(result.status.latestVersion, "0.6.2");
+    assert.equal(calls, 3, "an explicit refresh bypasses the cache");
+
+    unavailable = true;
+    clock += 1001;
+    result = await service.execute("status");
+    assert.equal(result.ok, true);
+    assert.equal(calls, 4);
+    assert.equal(result.status.latestVersion, "0.6.2");
+    assert.match(result.status.updateCheckError, /temporarily unavailable/);
+    assert.ok(Number.isFinite(Date.parse(result.status.updateCheckedAt)), "the last successful check stays visible");
+
+    result = await service.execute("status");
+    assert.equal(calls, 4, "failures use a short retry cache");
+    clock += 101;
+    result = await service.execute("status");
+    assert.equal(calls, 5, "a failed lookup is retried after the short window");
+  } finally {
+    fs.rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("default release lookup reads PyPI info.version and rejects an unsafe version string", async () => {
+  let payload = { info: { version: "0.7.0" } };
+  const server = http.createServer((request, response) => {
+    if (request.url !== "/pypi/openviking/json") {
+      response.writeHead(404).end();
+      return;
+    }
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify(payload));
+  });
+  const port = await listen(server);
+  const home = makeHome();
+  const service = makeService(home, {
+    fetchLatestVersion: undefined,
+    releaseIndexUrl: `http://127.0.0.1:${port}/pypi/openviking/json`,
+    releaseCheckTimeoutMs: 1500,
+  });
+  try {
+    let result = await service.execute("status", { refresh: true });
+    assert.equal(result.status.latestVersion, "0.7.0");
+    assert.equal(result.status.updateCheckError, null);
+    assert.equal(result.ok, true);
+
+    payload = { info: { version: "0.8.0; malicious shell text" } };
+    result = await service.execute("status", { refresh: true });
+    assert.equal(result.ok, true);
+    assert.equal(result.status.latestVersion, "0.7.0");
+    assert.equal(result.status.updateAvailable, false);
+    assert.match(result.status.updateCheckError, /could not be compared safely/);
+  } finally {
+    await closeServer(server);
+    fs.rmSync(home, { recursive: true, force: true });
+  }
 });

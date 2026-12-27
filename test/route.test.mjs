@@ -172,6 +172,11 @@ test("same-origin JSON POST reaches the controller and preserves action paramete
     assert.equal((await status.json()).action, "status");
     assert.deepEqual(calls.at(-1), { action: "status", parameters: {} });
 
+    const refreshed = await post(base, { action: "status", refresh: true });
+    assert.equal(refreshed.status, 200);
+    assert.deepEqual((await refreshed.json()).echoed, { refresh: true });
+    assert.deepEqual(calls.at(-1), { action: "status", parameters: { refresh: true } });
+
     const logs = await post(base, { action: "logs", lines: 12 });
     assert.equal(logs.status, 200);
     assert.deepEqual((await logs.json()).echoed, { lines: 12 });

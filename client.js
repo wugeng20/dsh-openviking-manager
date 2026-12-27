@@ -21,7 +21,7 @@ window.__ModuleLoader__.load({
     const zh = {
       "nav.label": "OpenViking 服务",
       "header.title": "OpenViking 服务管理",
-      "header.subtitle": "在 DSH 内检查、启动、停止、重启，以及安装、更新或卸载本机 OpenViking 长期记忆服务。",
+      "header.subtitle": "在 DSH 内检查、启动、停止、重启，安装、更新或卸载本机 OpenViking 长期记忆服务，并提醒可用新版本。",
       "hero.eyebrow": "本地长期记忆服务",
       "hero.endpointLabel": "服务地址",
       "hero.copy": "复制",
@@ -56,7 +56,7 @@ window.__ModuleLoader__.load({
       "pendingDesc.stop": "正在停止本机 OpenViking 服务并等待端口释放。",
       "pendingDesc.restart": "正在先停止、再启动 OpenViking，请稍候。",
       "packages.title": "程序管理",
-      "packages.subtitle": "使用 uv 管理本机 OpenViking 程序；配置与记忆数据单独保存。",
+      "packages.subtitle": "使用 uv 管理本机 OpenViking 程序并检查 PyPI 新版本；配置与记忆数据单独保存。",
       "packages.installed": "已安装",
       "packages.notInstalled": "未安装",
       "packages.version": "程序版本",
@@ -66,12 +66,20 @@ window.__ModuleLoader__.load({
       "packages.uvHelp": "未找到 uv。请先安装 uv，或设置 DSH_OPENVIKING_MANAGER_UV 指向 uv 可执行文件。",
       "packages.install": "安装 OpenViking",
       "packages.update": "更新到最新版",
+      "packages.updateTo": "更新到 v{version}",
       "packages.uninstall": "卸载 OpenViking",
       "packages.note": "安装与更新从包源下载最新版；卸载只移除程序，不删除配置与记忆数据。",
       "packages.runningBlock": "服务正在运行，请先停止服务再安装。",
+      "packages.updateFound": "发现新版本",
+      "packages.updateFoundDesc": "当前安装 {current}。建议查看发布说明后，使用下方按钮更新。",
+      "packages.latest": "最新版本",
+      "packages.upToDate": "已是最新版本",
+      "packages.checkFailed": "暂时无法检查最新版本；服务管理不受影响。",
+      "packages.checkedAt": "最新版本检查于 {time}；点击“刷新状态”可立即重新检查。",
       "confirm.install.title": "安装 OpenViking？",
       "confirm.install.desc": "将通过 uv 安装最新版 OpenViking 程序。现有配置与记忆数据不会被修改。",
       "confirm.update.title": "更新 OpenViking？",
+      "confirm.update.titleTarget": "将 OpenViking 更新到 v{version}？",
       "confirm.update.desc": "将通过 uv 升级 OpenViking。若服务正在运行，更新期间会暂时停止，完成后自动恢复。",
       "confirm.uninstall.title": "卸载 OpenViking 程序？",
       "confirm.uninstall.desc": "OpenViking 服务会停止，uv 安装的程序会被移除。配置与记忆数据不会删除，但依赖该服务的记忆功能会在重新安装前不可用。",
@@ -134,13 +142,13 @@ window.__ModuleLoader__.load({
       "error.code.COPY_FAILED": "复制服务地址失败，可以手动选中地址复制。",
       "error.code.HTTP_ERROR": "DSH 后台拒绝了这次请求。",
       "error.code.UNKNOWN": "请求失败，请稍后重试。",
-      "footer.note": "启停只作用于本机 OpenViking 服务。安装、更新与卸载通过 uv 修改程序；不会删除配置与记忆数据。",
+      "footer.note": "启停只作用于本机 OpenViking 服务。安装、更新与卸载通过 uv 修改程序；版本提醒只读取 PyPI，不会自动升级，也不会删除配置与记忆数据。",
     };
 
     const en = {
       "nav.label": "OpenViking service",
       "header.title": "OpenViking Service Manager",
-      "header.subtitle": "Inspect, start, stop, restart, and install, update, or uninstall the local OpenViking memory service from DSH.",
+      "header.subtitle": "Inspect, start, stop, restart, install, update, or uninstall the local OpenViking memory service from DSH, and get reminded about newer releases.",
       "hero.eyebrow": "Local memory service",
       "hero.endpointLabel": "Service endpoint",
       "hero.copy": "Copy",
@@ -175,7 +183,7 @@ window.__ModuleLoader__.load({
       "pendingDesc.stop": "Stopping the local OpenViking service and waiting for its port to be released.",
       "pendingDesc.restart": "Stopping OpenViking first, then starting it again.",
       "packages.title": "Program management",
-      "packages.subtitle": "Manage the local OpenViking program with uv. Configuration and memory data are stored separately.",
+      "packages.subtitle": "Manage the local OpenViking program with uv and check PyPI for newer releases. Configuration and memory data are stored separately.",
       "packages.installed": "Installed",
       "packages.notInstalled": "Not installed",
       "packages.version": "Program version",
@@ -185,12 +193,20 @@ window.__ModuleLoader__.load({
       "packages.uvHelp": "uv was not found. Install uv first, or set DSH_OPENVIKING_MANAGER_UV to the uv executable.",
       "packages.install": "Install OpenViking",
       "packages.update": "Update to latest",
+      "packages.updateTo": "Update to v{version}",
       "packages.uninstall": "Uninstall OpenViking",
       "packages.note": "Install and update fetch the latest release. Uninstall removes only the program, not your configuration or memory data.",
       "packages.runningBlock": "The service is running. Stop it before installing.",
+      "packages.updateFound": "New version available",
+      "packages.updateFoundDesc": "You have {current} installed. Review the release notes, then update with the button below.",
+      "packages.latest": "Latest version",
+      "packages.upToDate": "Up to date",
+      "packages.checkFailed": "Could not check for the latest version right now. Service management still works.",
+      "packages.checkedAt": "Latest version checked at {time}. Choose Refresh status to check again now.",
       "confirm.install.title": "Install OpenViking?",
       "confirm.install.desc": "The latest OpenViking release will be installed through uv. Your existing configuration and memory data will not be changed.",
       "confirm.update.title": "Update OpenViking?",
+      "confirm.update.titleTarget": "Update OpenViking to v{version}?",
       "confirm.update.desc": "OpenViking will be upgraded through uv. If the service is running, it will be stopped for the update and restarted afterward.",
       "confirm.uninstall.title": "Uninstall the OpenViking program?",
       "confirm.uninstall.desc": "The OpenViking service will be stopped and the uv-managed program will be removed. Configuration and memory data are kept, but memory features that rely on the service will be unavailable until you reinstall it.",
@@ -253,7 +269,7 @@ window.__ModuleLoader__.load({
       "error.code.COPY_FAILED": "Could not copy the endpoint. You can select and copy it manually.",
       "error.code.HTTP_ERROR": "The DSH host refused the request.",
       "error.code.UNKNOWN": "The request failed. Please try again.",
-      "footer.note": "Service controls only affect this computer's OpenViking service. Install, update, and uninstall change the program through uv; configuration and memory data are never deleted.",
+      "footer.note": "Service controls only affect this computer's OpenViking service. Install, update, and uninstall change the program through uv. Version reminders only read PyPI; they never upgrade automatically or delete configuration or memory data.",
     };
 
     const CSS = `
@@ -300,9 +316,17 @@ window.__ModuleLoader__.load({
 .ovm-pill{display:inline-flex;align-items:center;gap:6px;min-height:25px;padding:3px 9px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:11.5px;font-weight:600;line-height:1.4;white-space:nowrap}
 .ovm-pill.ok{color:var(--dsw-alias-state-success-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 28%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 9%,var(--dsw-alias-bg-layer-1))}
 .ovm-pill.warn{color:var(--dsw-alias-state-warn-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 28%,transparent);background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 9%,var(--dsw-alias-bg-layer-1))}
+.ovm-pill.update{color:var(--dsw-alias-brand-primary);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 30%,transparent);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,var(--dsw-alias-bg-layer-1))}
+.ovm-update-banner{display:flex;align-items:flex-start;gap:10px;margin:0 0 12px;padding:11px 12px;border-radius:11px;border:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 32%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-brand-primary) 7%,var(--dsw-alias-bg-layer-1))}
+.ovm-update-icon{flex:none;display:grid;place-items:center;width:27px;height:27px;border-radius:8px;color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 11%,transparent)}
+.ovm-update-copy{min-width:0}
+.ovm-update-copy strong{display:block;font-size:13px;font-weight:650;line-height:1.45}
+.ovm-update-copy p{margin:3px 0 0;color:var(--dsw-alias-label-secondary);font-size:12.5px;line-height:1.55}
 .ovm-package-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .ovm-package-note{margin:10px 0 0;color:var(--dsw-alias-label-secondary);font-size:12px;line-height:1.6}
 .ovm-package-note.warn{color:var(--dsw-alias-state-warn-primary)}
+.ovm-release-meta{margin:6px 0 0;color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.6}
+.ovm-release-meta.warn{color:var(--dsw-alias-state-warn-primary)}
 .ovm-btn-danger:not(:disabled){background:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);color:var(--dsw-alias-bg-base)}
 .ovm-btn-danger:hover:not(:disabled){background:var(--dsw-alias-state-error-primary);border-color:var(--dsw-alias-state-error-primary);filter:brightness(1.06)}
 .ovm-confirm{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-top:14px;padding:14px 15px;border-radius:12px;border:1px solid color-mix(in srgb,var(--dsw-alias-state-warn-primary) 34%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,var(--dsw-alias-bg-base))}
@@ -634,8 +658,8 @@ window.__ModuleLoader__.load({
       return payload;
     }
 
-    async function fetchSnapshot() {
-      const statusResult = await request("status");
+    async function fetchSnapshot(refreshRelease = false) {
+      const statusResult = await request("status", refreshRelease ? { refresh: true } : {});
       let logs = null;
       try {
         logs = await request("logs", { lines: LOG_LIMIT });
@@ -798,7 +822,7 @@ window.__ModuleLoader__.load({
             setPending("refresh");
             setError(null);
             try {
-              const snapshot = await fetchSnapshot();
+              const snapshot = await fetchSnapshot(true);
               if (!aliveRef.current) return;
               if (snapshot.status) setStatus(snapshot.status);
               if (snapshot.logs) setLogs(snapshot.logs);
@@ -1070,11 +1094,20 @@ window.__ModuleLoader__.load({
 
           const installed = Boolean(status && status.installed);
           const uvReady = Boolean(status && status.uvAvailable);
+          const latestVersion =
+            status && typeof status.latestVersion === "string" && status.latestVersion
+              ? status.latestVersion
+              : null;
+          const updateAvailable = Boolean(status && status.updateAvailable === true && latestVersion);
+          const releaseCheckedAt = status && status.updateCheckedAt ? formatTime(status.updateCheckedAt) : "";
           const installedLabel = !status
             ? t("state.checking")
             : installed
               ? `${t("packages.installed")}${status.installedVersion ? ` · v${status.installedVersion}` : ""}`
               : t("packages.notInstalled");
+          const latestLabel = latestVersion
+            ? `${t(updateAvailable ? "packages.updateFound" : installed ? "packages.upToDate" : "packages.latest")} · v${latestVersion}`
+            : null;
           const uvLabel = `${t("packages.uv")} · ${status ? t(uvReady ? "packages.uvReady" : "packages.uvMissing") : t("state.checking")}`;
           const canInstall =
             !busy &&
@@ -1103,11 +1136,24 @@ window.__ModuleLoader__.load({
                 },
               },
               isPending ? h(Spinner, { size: 12 }) : h(Icon, { size: 14 }),
-              h("span", null, isPending ? t(`pending.${action}`) : t(`packages.${action}`)),
+              h(
+                "span",
+                null,
+                isPending
+                  ? t(`pending.${action}`)
+                  : action === "update" && latestVersion
+                    ? t("packages.updateTo").replace("{version}", latestVersion)
+                    : t(`packages.${action}`),
+              ),
             );
           }
 
           const confirmingTitleId = confirming ? `ovm-confirm-title-${confirming}` : undefined;
+          const confirmingTitle = confirming
+            ? confirming === "update" && latestVersion
+              ? t("confirm.update.titleTarget").replace("{version}", latestVersion)
+              : t(`confirm.${confirming}.title`)
+            : "";
           const confirmation =
             confirming && PACKAGE_ACTIONS.includes(confirming)
               ? h(
@@ -1121,7 +1167,7 @@ window.__ModuleLoader__.load({
                   h(
                     "div",
                     { className: "ovm-confirm-copy" },
-                    h("strong", { id: confirmingTitleId }, t(`confirm.${confirming}.title`)),
+                    h("strong", { id: confirmingTitleId }, confirmingTitle),
                     h("p", { id: confirming ? `ovm-confirm-desc-${confirming}` : undefined }, t(`confirm.${confirming}.desc`)),
                   ),
                   h(
@@ -1174,17 +1220,58 @@ window.__ModuleLoader__.load({
                   installed ? h("span", { className: "ovm-dot", "aria-hidden": true }) : null,
                   h("span", null, installedLabel),
                 ),
+                latestLabel
+                  ? h(
+                      "span",
+                      { className: `ovm-pill${updateAvailable ? " update" : installed ? " ok" : ""}` },
+                      updateAvailable ? h("span", { className: "ovm-dot", "aria-hidden": true }) : null,
+                      h("span", null, latestLabel),
+                    )
+                  : null,
                 h("span", { className: `ovm-pill${status && uvReady ? " ok" : status ? " warn" : ""}` }, uvLabel),
               ),
             ),
+            updateAvailable
+              ? h(
+                  "div",
+                  { className: "ovm-update-banner", role: "status", "aria-live": "polite" },
+                  h("span", { className: "ovm-update-icon", "aria-hidden": true }, h(UpdateIcon, { size: 16 })),
+                  h(
+                    "div",
+                    { className: "ovm-update-copy" },
+                    h("strong", null, `${t("packages.updateFound")} · v${latestVersion}`),
+                    h(
+                      "p",
+                      null,
+                      t("packages.updateFoundDesc").replace(
+                        "{current}",
+                        `v${status.installedVersion ?? t("details.none")}`,
+                      ),
+                    ),
+                  ),
+                )
+              : null,
             h(
               "div",
               { className: "ovm-package-actions", role: "group", "aria-label": t("packages.title") },
               packageButton("install", InstallIcon, "ovm-btn-primary", canInstall),
-              packageButton("update", UpdateIcon, "", canUpdate),
+              packageButton("update", UpdateIcon, updateAvailable ? "ovm-btn-primary" : "", canUpdate),
               packageButton("uninstall", UninstallIcon, "ovm-btn-stop", canUninstall),
             ),
             h("p", { className: `ovm-package-note${packageHintWarn ? " warn" : ""}` }, packageHint),
+            status && status.updateCheckError
+              ? h(
+                  "p",
+                  { className: "ovm-release-meta warn", title: String(status.updateCheckError) },
+                  t("packages.checkFailed"),
+                )
+              : releaseCheckedAt
+                ? h(
+                    "p",
+                    { className: "ovm-release-meta" },
+                    t("packages.checkedAt").replace("{time}", releaseCheckedAt),
+                  )
+                : null,
             confirmation,
           );
 
